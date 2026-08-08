@@ -1,0 +1,249 @@
+"use client";
+
+import Link from "next/link";
+import Script from "next/script";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { supabase } from "../../lib/supabase";
+
+export default function PaymentPage() {
+  const searchParams = useSearchParams();
+  const orderId = searchParams.get("orderId");
+
+  const [order, setOrder] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadOrder() {
+      if (!orderId) {
+        setError("Order not found.");
+        setLoading(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("orders")
+        .select("*")
+        .eq("id", orderId)
+        .single();
+
+      if (error) {
+        console.error("PAYMENT ORDER ERROR:", error);
+        setError("Unable to load order.");
+        setLoading(false);
+        return;
+      }
+
+      setOrder(data);
+      setLoading(false);
+    }
+
+    loadOrder();
+  }, [orderId]);
+
+  const handlePayment = async () => {
+    try {
+      setError("");
+
+      if (!order) {
+        setError("Order not found.");
+        return;
+      }
+
+      const response = await fetch(
+        "/api/razorpay/create-order",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            amount: Number(order.total),
+            receipt: order.id,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        setError(
+          data.error || "Unable to create payment order."
+        );
+        return;
+      }
+
+      if (!(window as any).Razorpay) {
+        setError("Razorpay is not loaded. Please try again.");
+        return;
+      }
+
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: data.order.amount,
+        currency: data.order.currency,
+        name: "LUXERY",
+        description: "Luxury Perfume Store",
+        order_id: data.order.id,
+
+        handler: function (response: any) {
+          console.log(
+            "RAZORPAY PAYMENT SUCCESS:",
+            response
+          );
+
+          setError(
+            "Payment successful! Verification coming next."
+          );
+        },
+
+        prefill: {
+          name: order.full_name,
+          contact: order.phone,
+        },
+
+        theme: {
+          color: "#facc15",
+        },
+      };
+
+      const razorpay = new (window as any).Razorpay(
+        options
+      );
+
+      razorpay.open();
+
+    } catch (error) {
+      console.error("PAYMENT ERROR:", error);
+
+      setError(
+        "Something went wrong while starting payment."
+      );
+    }
+  };
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-black text-white flex items-center justify-center">
+        <p className="text-zinc-400">
+          Loading payment...
+        </p>
+      </main>
+    );
+  }
+
+  if (error && !order) {
+    return (
+      <main className="min-h-screen bg-black text-white flex items-center justify-center px-6">
+        <div className="text-center">
+          <p className="text-red-400 mb-6">
+            {error}
+          </p>
+
+          <Link
+            href="/cart"
+            className="bg-white text-black px-6 py-3 rounded-full font-semibold"
+          >
+            Back to Cart
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  if (!order) {
+    return null;
+  }
+
+  return (
+    <>
+      <Script
+        src="https://checkout.razorpay.com/v1/checkout.js"
+        strategy="afterInteractive"
+      />
+
+      <main className="min-h-screen bg-black text-white py-16">
+        <div className="max-w-2xl mx-auto px-6">
+
+          <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+
+            <p className="text-yellow-400 uppercase tracking-[0.25em] text-sm mb-3">
+              Secure Checkout
+            </p>
+
+            <h1 className="text-4xl font-bold mb-8">
+              Payment
+            </h1>
+
+            <div className="space-y-4 border-b border-zinc-800 pb-6">
+
+              <div className="flex justify-between">
+                <span className="text-zinc-400">
+                  Customer
+                </span>
+
+                <span>
+                  {order.full_name}
+                </span>
+              </div>
+
+              <div className="flex justify-between">
+                <span className="text-zinc-400">
+                  City
+                </span>
+
+                <span>
+                  {order.city}
+                </span>
+              </div>
+
+              <div className="flex justify-between">
+                <span className="text-zinc-400">
+                  Order Status
+                </span>
+
+                <span className="text-yellow-400 capitalize">
+                  {order.status}
+                </span>
+              </div>
+
+              <div className="flex justify-between text-xl font-bold pt-4">
+                <span>Total</span>
+
+                <span>
+                  ₹
+                  {Number(order.total).toLocaleString("en-IN")}
+                </span>
+              </div>
+
+            </div>
+
+            {error && (
+              <p className="mt-4 text-red-400 text-sm">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={handlePayment}
+              className="w-full mt-8 bg-yellow-400 text-black py-4 rounded-full font-bold hover:bg-yellow-300 transition"
+            >
+              Pay Now
+            </button>
+
+            <Link
+              href="/cart"
+              className="block text-center mt-5 text-zinc-400 hover:text-white transition"
+            >
+              Back to Cart
+            </Link>
+
+          </div>
+
+        </div>
+      </main>
+    </>
+  );
+}
