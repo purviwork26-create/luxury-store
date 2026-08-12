@@ -5,8 +5,14 @@ import { useState } from "react";
 import { useCart } from "../context/CartContext";
 import { useSearch } from "../context/SearchContext";
 import { useAuth } from "../context/AuthContext";
+import { usePathname } from "next/navigation";
 
 export default function Navbar() {
+  const pathname = usePathname();
+
+if (pathname.startsWith("/admin")) {
+  return null;
+}
   const { getCartCount } = useCart();
   const { search, setSearch } = useSearch();
   const { user, logout } = useAuth();
@@ -21,8 +27,8 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-black/95 backdrop-blur border-b border-zinc-800">
-      <nav className="max-w-7xl mx-auto px-6 py-4">
+    <header className="bg-black text-white border-b border-zinc-800">
+      <nav className="max-w-7xl mx-auto px-6 py-5">
 
         <div className="flex items-center justify-between gap-6">
 
@@ -61,12 +67,24 @@ export default function Navbar() {
             >
               About Us
             </Link>
-
+            <Link
+              href="/contact"
+              className="text-zinc-300 hover:text-white transition"
+            >
+              Contact Us
+            </Link>
             <Link
               href="/products"
               className="text-zinc-300 hover:text-white transition"
             >
               Products
+            </Link>
+
+            <Link
+              href="/orders"
+              className="text-zinc-300 hover:text-white transition"
+            >
+              My Orders
             </Link>
 
             <Link
@@ -82,14 +100,13 @@ export default function Navbar() {
               )}
             </Link>
 
+            {/* Logged In */}
             {user?.email ? (
               <>
-                {/* Email */}
                 <span className="text-zinc-300 text-sm max-w-[180px] truncate">
                   {user.email}
                 </span>
 
-                {/* Logout */}
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -100,7 +117,6 @@ export default function Navbar() {
               </>
             ) : (
               <>
-                {/* Login */}
                 <Link
                   href="/login"
                   className="text-zinc-300 hover:text-white transition"
@@ -108,7 +124,6 @@ export default function Navbar() {
                   Login
                 </Link>
 
-                {/* Register */}
                 <Link
                   href="/register"
                   className="bg-white text-black px-5 py-2.5 rounded-full font-semibold hover:bg-gray-200 transition"
@@ -117,6 +132,7 @@ export default function Navbar() {
                 </Link>
               </>
             )}
+
           </div>
 
           {/* Mobile Cart + Menu */}
@@ -144,6 +160,7 @@ export default function Navbar() {
             </button>
 
           </div>
+
         </div>
 
         {/* Mobile Search */}
@@ -176,13 +193,27 @@ export default function Navbar() {
             >
               About Us
             </Link>
-
+            <Link
+              href="/contact"
+              onClick={() => setMenuOpen(false)}
+              className="text-zinc-300 hover:text-white"
+            >
+              Contact Us
+            </Link>
             <Link
               href="/products"
               onClick={() => setMenuOpen(false)}
               className="text-zinc-300 hover:text-white"
             >
               Products
+            </Link>
+
+            <Link
+              href="/orders"
+              onClick={() => setMenuOpen(false)}
+              className="text-zinc-300 hover:text-white"
+            >
+              My Orders
             </Link>
 
             <Link
@@ -193,6 +224,7 @@ export default function Navbar() {
               Cart ({cartCount})
             </Link>
 
+            {/* Logged In */}
             {user?.email ? (
               <>
                 <span className="text-zinc-300 text-sm">

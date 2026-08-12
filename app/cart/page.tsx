@@ -100,11 +100,18 @@ export default function CartPage() {
                         </h2>
 
                         <p className="text-zinc-400 mt-1">
-                          ₹
-                          {Number(item.products.price).toLocaleString(
-                            "en-IN"
+                            ₹
+                            {Number(
+                              item.product_variants?.price ??
+                                item.products.price
+                            ).toLocaleString("en-IN")}
+                          </p>
+
+                          {item.product_variants?.size && (
+                            <p className="text-sm text-yellow-400 mt-2">
+                              Size: {item.product_variants.size}
+                            </p>
                           )}
-                        </p>
                       </div>
 
                       <button
@@ -145,8 +152,10 @@ export default function CartPage() {
                       <p className="font-bold text-lg">
                         ₹
                         {(
-                          Number(item.products.price) *
-                          item.quantity
+                          Number(
+                            item.product_variants?.price ??
+                              item.products.price
+                          ) * item.quantity
                         ).toLocaleString("en-IN")}
                       </p>
 

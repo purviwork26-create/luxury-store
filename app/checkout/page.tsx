@@ -55,7 +55,7 @@ export default function CheckoutPage() {
       <div className="max-w-6xl mx-auto px-6">
 
         <h1 className="text-5xl font-bold text-yellow-400 mb-10">
-          CHECKOUT TEST 123
+          CHECKOUT
         </h1>
 
         <div className="grid md:grid-cols-2 gap-10">
@@ -145,8 +145,16 @@ export default function CheckoutPage() {
                       </h3>
 
                       <p className="text-zinc-400 text-sm">
+                        {item.product_variants?.size && (
+                          <>
+                            Size: {item.product_variants.size}
+                            {" • "}
+                          </>
+                        )}
+
                         ₹
                         {Number(
+                          item.product_variants?.price ??
                           item.products.price
                         ).toLocaleString("en-IN")}
                         {" "}×{" "}
@@ -277,12 +285,35 @@ export default function CheckoutPage() {
       }
 
       // Create Order Items
+      console.log("CHECKOUT CART:", cart);
+      console.log(
+  "CHECKOUT SIZES:",
+  cart.map((item) => ({
+    product: item.products.name,
+    variant: item.product_variants,
+    size: item.product_variants?.size,
+    price: item.product_variants?.price,
+  }))
+);
+console.log(
+  "CHECKOUT VARIANT DATA:",
+  cart.map((item) => ({
+    product: item.products.name,
+    variantId: item.variant_id,
+    variant: item.product_variants,
+    size: item.product_variants?.size,
+    price: item.product_variants?.price,
+  }))
+);
       const orderItems = cart.map((item) => ({
-        order_id: order.id,
-        product_id: item.products.id,
-        quantity: item.quantity,
-        price: Number(item.products.price),
-      }));
+  order_id: order.id,
+  product_id: item.products.id,
+  quantity: item.quantity,
+  price: Number(
+    item.product_variants?.price ?? item.products.price
+  ),
+  size: item.product_variants?.size ?? null,
+}));
 
       const { error: itemsError } = await supabase
         .from("order_items")

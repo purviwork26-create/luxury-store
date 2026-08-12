@@ -10,6 +10,10 @@ import {
 
 import { supabase } from "../lib/supabase";
 
+// =========================
+// TYPES
+// =========================
+
 interface CartProduct {
   id: string;
   name: string;
@@ -17,22 +21,42 @@ interface CartProduct {
   image: string | null;
 }
 
+interface CartVariant {
+  id: string;
+  size: string;
+  price: number;
+  stock: number;
+}
+
 interface CartItem {
   id: string;
   product_id: string;
+  variant_id: string | null;
   quantity: number;
   products: CartProduct;
+  product_variants: CartVariant | null;
 }
 
 interface CartContextType {
   cart: CartItem[];
   loading: boolean;
 
-  addToCart: (productId: string) => Promise<void>;
-  removeFromCart: (cartItemId: string) => Promise<void>;
+  addToCart: (
+    productId: string,
+    variantId: string
+  ) => Promise<void>;
 
-  increaseQuantity: (cartItemId: string) => Promise<void>;
-  decreaseQuantity: (cartItemId: string) => Promise<void>;
+  removeFromCart: (
+    cartItemId: string
+  ) => Promise<void>;
+
+  increaseQuantity: (
+    cartItemId: string
+  ) => Promise<void>;
+
+  decreaseQuantity: (
+    cartItemId: string
+  ) => Promise<void>;
 
   clearCart: () => Promise<void>;
 
@@ -40,7 +64,18 @@ interface CartContextType {
   getCartCount: () => number;
 }
 
-const CartContext = createContext<CartContextType | undefined>(undefined);
+// =========================
+// CONTEXT
+// =========================
+
+const CartContext =
+  createContext<CartContextType | undefined>(
+    undefined
+  );
+
+// =========================
+// PROVIDER
+// =========================
 
 export function CartProvider({
   children,
@@ -62,18 +97,23 @@ export function CartProvider({
         data: { user },
       } = await supabase.auth.getUser();
 
-      // User not logged in
       if (!user) {
         setCart([]);
         return;
       }
 
-      const { data, error } = await supabase
+      // Get cart items
+      const {
+        data: cartData,
+        error: cartError,
+      } = await supabase
         .from("cart_items")
         .select(`
           id,
           product_id,
+          variant_id,
           quantity,
+          created_at,
           products (
             id,
             name,
@@ -86,15 +126,90 @@ export function CartProvider({
           ascending: false,
         });
 
-      if (error) {
-        console.error("Load cart error:", error);
+      if (cartError) {
+        console.error(
+          "Load cart error:",
+          cartError.message
+        );
+
         setCart([]);
         return;
       }
 
-      setCart((data as unknown as CartItem[]) || []);
+      if (!cartData || cartData.length === 0) {
+        setCart([]);
+        return;
+      }
+
+      // =========================
+      // GET VARIANT IDS
+      // =========================
+
+      const variantIds = cartData
+        .map((item) => item.variant_id)
+        .filter(
+          (id): id is string => Boolean(id)
+        );
+
+      let variantData: CartVariant[] = [];
+
+      // =========================
+      // LOAD VARIANTS
+      // =========================
+
+      if (variantIds.length > 0) {
+        const {
+          data,
+          error: variantError,
+        } = await supabase
+          .from("product_variants")
+          .select(`
+            id,
+            size,
+            price,
+            stock
+          `)
+          .in("id", variantIds);
+
+        if (variantError) {
+          console.error(
+            "Load variants error:",
+            variantError.message
+          );
+        } else {
+          variantData =
+            (data || []) as CartVariant[];
+        }
+      }
+
+      // =========================
+      // COMBINE CART + VARIANT
+      // =========================
+
+      const finalCart = cartData.map(
+        (item: any) => {
+          const variant =
+            variantData.find(
+              (v) =>
+                v.id === item.variant_id
+            ) || null;
+
+          return {
+            ...item,
+            product_variants: variant,
+          };
+        }
+      );
+
+      setCart(
+        finalCart as CartItem[]
+      );
     } catch (error) {
-      console.error("Cart error:", error);
+      console.error(
+        "Cart error:",
+        error
+      );
+
       setCart([]);
     } finally {
       setLoading(false);
@@ -105,7 +220,10 @@ export function CartProvider({
   // ADD TO CART
   // =========================
 
-  const addToCart = async (productId: string) => {
+  const addToCart = async (
+    productId: string,
+    variantId: string
+  ) => {
     try {
       const {
         data: { user },
@@ -116,57 +234,173 @@ export function CartProvider({
         return;
       }
 
-      const { data: existingItem, error: checkError } =
-        await supabase
-          .from("cart_items")
-          .select("id, quantity")
-          .eq("user_id", user.id)
-          .eq("product_id", productId)
-          .maybeSingle();
+      if (!productId) {
+        alert("Product not found.");
+        return;
+      }
+
+      if (!variantId) {
+        alert("Please select a size first.");
+        return;
+      }
+
+      // =========================
+      // CHECK EXISTING ITEM
+      // =========================
+
+      const {
+        data: existingItem,
+        error: checkError,
+      } = await supabase
+        .from("cart_items")
+        .select("id, quantity")
+        .eq("user_id", user.id)
+        .eq("product_id", productId)
+        .eq("variant_id", variantId)
+        .maybeSingle();
 
       if (checkError) {
-  console.error("CHECK CART ERROR MESSAGE:", checkError.message);
-  console.error("CHECK CART ERROR DETAILS:", checkError.details);
-  console.error("CHECK CART ERROR HINT:", checkError.hint);
-  console.error("CHECK CART ERROR CODE:", checkError.code);
+        console.error(
+          "CHECK CART ERROR MESSAGE:",
+          checkError.message
+        );
 
-  alert(
-    `Cart Error:\n${checkError.message || "Unknown Supabase error"}`
-  );
+        console.error(
+          "CHECK CART ERROR DETAILS:",
+          checkError.details
+        );
 
-  return;
-}
+        console.error(
+          "CHECK CART ERROR HINT:",
+          checkError.hint
+        );
+
+        console.error(
+          "CHECK CART ERROR CODE:",
+          checkError.code
+        );
+
+        alert(
+          `Cart check failed: ${
+            checkError.message
+          }`
+        );
+
+        return;
+      }
+
+      // =========================
+      // EXISTING PRODUCT + SIZE
+      // =========================
 
       if (existingItem) {
-        const { error } = await supabase
+        const {
+          error: updateError,
+        } = await supabase
           .from("cart_items")
           .update({
-            quantity: existingItem.quantity + 1,
+            quantity:
+              existingItem.quantity + 1,
           })
-          .eq("id", existingItem.id);
+          .eq("id", existingItem.id)
+          .eq("user_id", user.id);
 
-        if (error) {
-          console.error("Update cart error:", error);
-          return;
-        }
-      } else {
-        const { error } = await supabase
-          .from("cart_items")
-          .insert({
-            user_id: user.id,
-            product_id: productId,
-            quantity: 1,
-          });
+        if (updateError) {
+          console.error(
+            "Update cart error message:",
+            updateError.message
+          );
 
-        if (error) {
-          console.error("Insert cart error:", error);
+          console.error(
+            "Update cart error details:",
+            updateError.details
+          );
+
+          console.error(
+            "Update cart error hint:",
+            updateError.hint
+          );
+
+          console.error(
+            "Update cart error code:",
+            updateError.code
+          );
+
+          alert(
+            `Unable to update cart: ${
+              updateError.message
+            }`
+          );
+
           return;
         }
       }
 
+      // =========================
+      // NEW PRODUCT + SIZE
+      // =========================
+
+      else {
+        const {
+          error: insertError,
+        } = await supabase
+          .from("cart_items")
+          .insert({
+            user_id: user.id,
+            product_id: productId,
+            variant_id: variantId,
+            quantity: 1,
+          });
+
+        if (insertError) {
+          console.error(
+            "INSERT CART ERROR MESSAGE:",
+            insertError.message
+          );
+
+          console.error(
+            "INSERT CART ERROR DETAILS:",
+            insertError.details
+          );
+
+          console.error(
+            "INSERT CART ERROR HINT:",
+            insertError.hint
+          );
+
+          console.error(
+            "INSERT CART ERROR CODE:",
+            insertError.code
+          );
+
+          alert(
+            `Unable to add to cart: ${
+              insertError.message
+            }`
+          );
+
+          return;
+        }
+      }
+
+      // =========================
+      // RELOAD CART
+      // =========================
+
       await loadCart();
+
+      console.log(
+        "Cart added successfully:",
+        {
+          productId,
+          variantId,
+        }
+      );
     } catch (error) {
-      console.error("Add to cart error:", error);
+      console.error(
+        "Add to cart error:",
+        error
+      );
     }
   };
 
@@ -174,14 +408,29 @@ export function CartProvider({
   // REMOVE ITEM
   // =========================
 
-  const removeFromCart = async (cartItemId: string) => {
+  const removeFromCart = async (
+    cartItemId: string
+  ) => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return;
+    }
+
     const { error } = await supabase
       .from("cart_items")
       .delete()
-      .eq("id", cartItemId);
+      .eq("id", cartItemId)
+      .eq("user_id", user.id);
 
     if (error) {
-      console.error("Remove cart error:", error);
+      console.error(
+        "Remove cart error:",
+        error.message
+      );
+
       return;
     }
 
@@ -189,25 +438,43 @@ export function CartProvider({
   };
 
   // =========================
-  // INCREASE
+  // INCREASE QUANTITY
   // =========================
 
-  const increaseQuantity = async (cartItemId: string) => {
+  const increaseQuantity = async (
+    cartItemId: string
+  ) => {
     const item = cart.find(
       (item) => item.id === cartItemId
     );
 
-    if (!item) return;
+    if (!item) {
+      return;
+    }
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return;
+    }
 
     const { error } = await supabase
       .from("cart_items")
       .update({
-        quantity: item.quantity + 1,
+        quantity:
+          item.quantity + 1,
       })
-      .eq("id", cartItemId);
+      .eq("id", cartItemId)
+      .eq("user_id", user.id);
 
     if (error) {
-      console.error("Increase quantity error:", error);
+      console.error(
+        "Increase quantity error:",
+        error.message
+      );
+
       return;
     }
 
@@ -215,30 +482,48 @@ export function CartProvider({
   };
 
   // =========================
-  // DECREASE
+  // DECREASE QUANTITY
   // =========================
 
-  const decreaseQuantity = async (cartItemId: string) => {
+  const decreaseQuantity = async (
+    cartItemId: string
+  ) => {
     const item = cart.find(
       (item) => item.id === cartItemId
     );
 
-    if (!item) return;
+    if (!item) {
+      return;
+    }
 
     if (item.quantity <= 1) {
       await removeFromCart(cartItemId);
       return;
     }
 
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return;
+    }
+
     const { error } = await supabase
       .from("cart_items")
       .update({
-        quantity: item.quantity - 1,
+        quantity:
+          item.quantity - 1,
       })
-      .eq("id", cartItemId);
+      .eq("id", cartItemId)
+      .eq("user_id", user.id);
 
     if (error) {
-      console.error("Decrease quantity error:", error);
+      console.error(
+        "Decrease quantity error:",
+        error.message
+      );
+
       return;
     }
 
@@ -265,7 +550,11 @@ export function CartProvider({
       .eq("user_id", user.id);
 
     if (error) {
-      console.error("Clear cart error:", error);
+      console.error(
+        "Clear cart error:",
+        error.message
+      );
+
       return;
     }
 
@@ -277,13 +566,24 @@ export function CartProvider({
   // =========================
 
   const getCartTotal = () => {
-    return cart.reduce((total, item) => {
-      return (
-        total +
-        Number(item.products.price) *
-          item.quantity
-      );
-    }, 0);
+    return cart.reduce(
+      (total, item) => {
+        const price =
+          item.product_variants
+            ? Number(
+                item.product_variants.price
+              )
+            : Number(
+                item.products.price
+              );
+
+        return (
+          total +
+          price * item.quantity
+        );
+      },
+      0
+    );
   };
 
   // =========================
@@ -292,7 +592,8 @@ export function CartProvider({
 
   const getCartCount = () => {
     return cart.reduce(
-      (total, item) => total + item.quantity,
+      (total, item) =>
+        total + item.quantity,
       0
     );
   };
@@ -306,14 +607,21 @@ export function CartProvider({
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => {
-      loadCart();
-    });
+    } =
+      supabase.auth.onAuthStateChange(
+        () => {
+          loadCart();
+        }
+      );
 
     return () => {
       subscription.unsubscribe();
     };
   }, []);
+
+  // =========================
+  // PROVIDER
+  // =========================
 
   return (
     <CartContext.Provider
@@ -343,7 +651,8 @@ export function CartProvider({
 // =========================
 
 export function useCart() {
-  const context = useContext(CartContext);
+  const context =
+    useContext(CartContext);
 
   if (!context) {
     throw new Error(

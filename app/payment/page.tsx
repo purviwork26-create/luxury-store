@@ -2,16 +2,22 @@
 
 import Link from "next/link";
 import Script from "next/script";
-import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { useEffect, useState, Suspense } from "react";
 import { supabase } from "../../lib/supabase";
+import { useCart } from "../../context/CartContext";
 
-export default function PaymentPage() {
+function PaymentContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
+
   const orderId = searchParams.get("orderId");
+
+  const { clearCart } = useCart();
 
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [paymentLoading, setPaymentLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -45,9 +51,11 @@ export default function PaymentPage() {
   const handlePayment = async () => {
     try {
       setError("");
+      setPaymentLoading(true);
 
       if (!order) {
         setError("Order not found.");
+        setPaymentLoading(false);
         return;
       }
 
@@ -71,32 +79,30 @@ export default function PaymentPage() {
         setError(
           data.error || "Unable to create payment order."
         );
+        setPaymentLoading(false);
         return;
       }
 
       if (!(window as any).Razorpay) {
-        setError("Razorpay is not loaded. Please try again.");
+        setError(
+          "Razorpay is not loaded. Please refresh and try again."
+        );
+        setPaymentLoading(false);
         return;
       }
 
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+
         amount: data.order.amount,
+
         currency: data.order.currency,
+
         name: "LUXERY",
+
         description: "Luxury Perfume Store",
+
         order_id: data.order.id,
-
-        handler: function (response: any) {
-          console.log(
-            "RAZORPAY PAYMENT SUCCESS:",
-            response
-          );
-
-          setError(
-            "Payment successful! Verification coming next."
-          );
-        },
 
         prefill: {
           name: order.full_name,
@@ -106,6 +112,84 @@ export default function PaymentPage() {
         theme: {
           color: "#facc15",
         },
+
+        handler: async function (response: any) {
+          try {
+            console.log(
+              "RAZORPAY PAYMENT RESPONSE:",
+              response
+            );
+
+            const verifyResponse = await fetch(
+              "/api/razorpay/verify-payment",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  orderId: order.id,
+                  razorpay_order_id:
+                    response.razorpay_order_id,
+                  razorpay_payment_id:
+                    response.razorpay_payment_id,
+                  razorpay_signature:
+                    response.razorpay_signature,
+                }),
+              }
+            );
+
+            const verifyData =
+              await verifyResponse.json();
+
+            if (
+              !verifyResponse.ok ||
+              !verifyData.success
+            ) {
+              console.error(
+                "PAYMENT VERIFICATION FAILED:",
+                verifyData
+              );
+
+              setError(
+                verifyData.error ||
+                  "Payment verification failed."
+              );
+
+              setPaymentLoading(false);
+              return;
+            }
+
+            console.log(
+              "PAYMENT VERIFIED SUCCESSFULLY:",
+              verifyData
+            );
+
+            await clearCart();
+
+            router.push(
+              `/order-success?orderId=${order.id}`
+            );
+          } catch (verificationError) {
+            console.error(
+              "VERIFICATION ERROR:",
+              verificationError
+            );
+
+            setError(
+              "Payment verification failed. Please contact support."
+            );
+
+            setPaymentLoading(false);
+          }
+        },
+
+        modal: {
+          ondismiss: function () {
+            setPaymentLoading(false);
+            setError("Payment cancelled.");
+          },
+        },
       };
 
       const razorpay = new (window as any).Razorpay(
@@ -113,13 +197,14 @@ export default function PaymentPage() {
       );
 
       razorpay.open();
-
     } catch (error) {
       console.error("PAYMENT ERROR:", error);
 
       setError(
         "Something went wrong while starting payment."
       );
+
+      setPaymentLoading(false);
     }
   };
 
@@ -228,9 +313,12 @@ export default function PaymentPage() {
             <button
               type="button"
               onClick={handlePayment}
-              className="w-full mt-8 bg-yellow-400 text-black py-4 rounded-full font-bold hover:bg-yellow-300 transition"
+              disabled={paymentLoading}
+              className="w-full mt-8 bg-yellow-400 text-black py-4 rounded-full font-bold hover:bg-yellow-300 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Pay Now
+              {paymentLoading
+                ? "Processing..."
+                : "Pay Now"}
             </button>
 
             <Link
@@ -245,5 +333,21 @@ export default function PaymentPage() {
         </div>
       </main>
     </>
+  );
+}
+
+export default function PaymentPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-black text-white flex items-center justify-center">
+          <p className="text-zinc-400">
+            Loading payment...
+          </p>
+        </main>
+      }
+    >
+      <PaymentContent />
+    </Suspense>
   );
 }
