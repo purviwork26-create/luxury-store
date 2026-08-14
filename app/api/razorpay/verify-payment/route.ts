@@ -148,6 +148,45 @@ export async function POST(request: Request) {
     }
 
     // -----------------------------
+// VERIFY PAYMENT WITH RAZORPAY
+// -----------------------------
+
+const razorpayAuth = Buffer.from(
+  `${process.env.RAZORPAY_KEY_ID}:${razorpaySecret}`
+).toString("base64");
+
+const paymentCheckResponse = await fetch(
+  `https://api.razorpay.com/v1/payments/${razorpay_payment_id}`,
+  {
+    method: "GET",
+    headers: {
+      Authorization: `Basic ${razorpayAuth}`,
+    },
+    cache: "no-store",
+  }
+);
+
+const paymentData = await paymentCheckResponse.json();
+
+if (
+  !paymentCheckResponse.ok ||
+  paymentData.status !== "captured"
+) {
+  console.error(
+    "RAZORPAY PAYMENT NOT CAPTURED:",
+    paymentData
+  );
+
+  return NextResponse.json(
+    {
+      success: false,
+      error: "Payment was not successfully captured.",
+    },
+    { status: 400 }
+  );
+}
+
+    // -----------------------------
     // UPDATE PAYMENT STATUS
     // -----------------------------
 
@@ -324,4 +363,4 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
-}
+}    

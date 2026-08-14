@@ -108,7 +108,12 @@ function PaymentContent() {
           name: order.full_name,
           contact: order.phone,
         },
-
+        method: {
+          netbanking: true,
+          card: true,
+          upi: true,
+          wallet: true,
+        },
         theme: {
           color: "#facc15",
         },
@@ -185,18 +190,72 @@ function PaymentContent() {
         },
 
         modal: {
-          ondismiss: function () {
-            setPaymentLoading(false);
-            setError("Payment cancelled.");
-          },
+  ondismiss: async function () {
+    try {
+      await fetch("/api/razorpay/payment-failed", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
+        body: JSON.stringify({
+          orderId: order.id,
+          paymentStatus: "cancelled",
+        }),
+      });
+    } catch (error) {
+      console.error(
+        "PAYMENT CANCEL UPDATE ERROR:",
+        error
+      );
+    }
+
+    setPaymentLoading(false);
+    setError("Payment cancelled.");
+  },
+},
       };
 
       const razorpay = new (window as any).Razorpay(
-        options
-      );
+  options
+);
 
-      razorpay.open();
+razorpay.on(
+  "payment.failed",
+  async function (response: any) {
+    console.error(
+      "RAZORPAY PAYMENT FAILED:",
+      response
+    );
+
+    try {
+      await fetch(
+        "/api/razorpay/payment-failed",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            orderId: order.id,
+            paymentStatus: "failed",
+          }),
+        }
+      );
+    } catch (error) {
+      console.error(
+        "PAYMENT FAILED UPDATE ERROR:",
+        error
+      );
+    }
+
+    setPaymentLoading(false);
+    setError(
+      "Payment failed. Please try again."
+    );
+  }
+);
+
+razorpay.open();
     } catch (error) {
       console.error("PAYMENT ERROR:", error);
 

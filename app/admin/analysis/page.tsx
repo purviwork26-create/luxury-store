@@ -1,5 +1,5 @@
 "use client";
-
+export const dynamic = "force-dynamic";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
 import { supabase } from "../../../lib/supabase";
@@ -40,11 +40,11 @@ export default function AdminAnalysisPage() {
     user?.email === "hpnrajvi789@gmail.com";
 
   useEffect(() => {
-    if (!authLoading && isAdmin) {
-      loadAnalysis();
-    }
-  }, [authLoading, isAdmin]);
+  if (authLoading) return;
+  if (!isAdmin) return;
 
+  loadAnalysis();
+}, [authLoading, isAdmin]);
   async function loadAnalysis() {
     setLoading(true);
 

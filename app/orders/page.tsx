@@ -127,6 +127,7 @@ export default function OrdersPage() {
         .from("orders")
         .select("*")
         .eq("user_id", user.id)
+        .eq("payment_status", "paid")
         .order("created_at", {
           ascending: false,
         });

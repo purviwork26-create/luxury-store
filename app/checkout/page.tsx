@@ -269,6 +269,7 @@ export default function CheckoutPage() {
             pincode: pincode.trim(),
             total: total,
             status: "pending",
+            payment_status: "pending",
           })
           .select()
           .single();

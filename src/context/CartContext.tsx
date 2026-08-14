@@ -242,19 +242,28 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // Load cart on login/session
   useEffect(() => {
-    loadCart();
+  let mounted = true;
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => {
+  const initCart = async () => {
+    if (!mounted) return;
+    await loadCart();
+  };
+
+  initCart();
+
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange(() => {
+    if (mounted) {
       loadCart();
-    });
+    }
+  });
 
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, []);
-
+  return () => {
+    mounted = false;
+    subscription.unsubscribe();
+  };
+}, []);
   return (
     <CartContext.Provider
       value={{
