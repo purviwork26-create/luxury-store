@@ -174,83 +174,92 @@ export default function AboutPage() {
 
 
       {/* OUR PROMISE */}
-      <section className="max-w-6xl mx-auto px-6 py-20 md:py-28">
+      {/* OUR PROMISE */}
+<section className="max-w-6xl mx-auto px-6 py-20 md:py-28">
 
-        <div className="text-center mb-14">
-          <p className="text-yellow-400 uppercase tracking-[0.3em] text-xs mb-4">
-            Our Promise
-          </p>
+  <div className="text-center mb-14">
+    <p className="text-yellow-400 uppercase tracking-[0.3em] text-xs mb-4">
+      Our Promise
+    </p>
 
-          <h2 className="text-4xl md:text-5xl font-serif font-semibold">
-            Crafted with intention.
-          </h2>
+    <h2 className="text-4xl md:text-5xl font-serif font-semibold">
+      Our Promise
+    </h2>
 
-          <p className="text-zinc-500 max-w-2xl mx-auto mt-5 leading-7">
-            At Kalingo Aroma, we strive to create fragrances that are
-            elegant, memorable and meaningful.
-          </p>
-        </div>
+    <p className="text-zinc-500 max-w-2xl mx-auto mt-5 leading-7">
+      At Kalingo Aroma, every fragrance is created with a purpose —
+      to capture stories, elegance and memories in every drop.
+    </p>
+  </div>
 
+  <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <div className="border border-zinc-800 bg-zinc-950 rounded-2xl p-6 hover:border-yellow-400/40 transition">
+      <div className="text-yellow-400 text-2xl mb-5">01</div>
 
-          <div className="border border-zinc-800 bg-zinc-950 rounded-2xl p-6 hover:border-yellow-400/40 transition">
-            <div className="text-yellow-400 text-2xl mb-5">01</div>
-            <h3 className="font-semibold mb-3">
-              Authentic Stories
-            </h3>
-            <p className="text-zinc-500 text-sm leading-6">
-              Inspired by authentic stories and cultural heritage.
-            </p>
-          </div>
+      <h3 className="font-semibold mb-3">
+        Authentic Stories
+      </h3>
 
-
-          <div className="border border-zinc-800 bg-zinc-950 rounded-2xl p-6 hover:border-yellow-400/40 transition">
-            <div className="text-yellow-400 text-2xl mb-5">02</div>
-            <h3 className="font-semibold mb-3">
-              Timeless Elegance
-            </h3>
-            <p className="text-zinc-500 text-sm leading-6">
-              Elegant, memorable and contemporary fragrances.
-            </p>
-          </div>
+      <p className="text-zinc-500 text-sm leading-6">
+        Inspired by Odisha’s heritage, stories, and spirit.
+      </p>
+    </div>
 
 
-          <div className="border border-zinc-800 bg-zinc-950 rounded-2xl p-6 hover:border-yellow-400/40 transition">
-            <div className="text-yellow-400 text-2xl mb-5">03</div>
-            <h3 className="font-semibold mb-3">
-              For Everyone
-            </h3>
-            <p className="text-zinc-500 text-sm leading-6">
-              Designed for both men and women.
-            </p>
-          </div>
+    <div className="border border-zinc-800 bg-zinc-950 rounded-2xl p-6 hover:border-yellow-400/40 transition">
+      <div className="text-yellow-400 text-2xl mb-5">02</div>
+
+      <h3 className="font-semibold mb-3">
+        Timeless Elegance
+      </h3>
+
+      <p className="text-zinc-500 text-sm leading-6">
+        Refined fragrances crafted to leave a lasting impression.
+      </p>
+    </div>
 
 
-          <div className="border border-zinc-800 bg-zinc-950 rounded-2xl p-6 hover:border-yellow-400/40 transition">
-            <div className="text-yellow-400 text-2xl mb-5">04</div>
-            <h3 className="font-semibold mb-3">
-              Carefully Selected
-            </h3>
-            <p className="text-zinc-500 text-sm leading-6">
-              Created with carefully selected fragrance ingredients.
-            </p>
-          </div>
+    <div className="border border-zinc-800 bg-zinc-950 rounded-2xl p-6 hover:border-yellow-400/40 transition">
+      <div className="text-yellow-400 text-2xl mb-5">03</div>
+
+      <h3 className="font-semibold mb-3">
+        For Everyone
+      </h3>
+
+      <p className="text-zinc-500 text-sm leading-6">
+        Contemporary scents designed for every individual.
+      </p>
+    </div>
 
 
-          <div className="border border-zinc-800 bg-zinc-950 rounded-2xl p-6 hover:border-yellow-400/40 transition">
-            <div className="text-yellow-400 text-2xl mb-5">05</div>
-            <h3 className="font-semibold mb-3">
-              Lasting Memories
-            </h3>
-            <p className="text-zinc-500 text-sm leading-6">
-              Made to turn everyday moments into lasting memories.
-            </p>
-          </div>
+    <div className="border border-zinc-800 bg-zinc-950 rounded-2xl p-6 hover:border-yellow-400/40 transition">
+      <div className="text-yellow-400 text-2xl mb-5">04</div>
 
-        </div>
-      </section>
+      <h3 className="font-semibold mb-3">
+        Thoughtfully Crafted
+      </h3>
 
+      <p className="text-zinc-500 text-sm leading-6">
+        Made with carefully selected fragrance ingredients.
+      </p>
+    </div>
+
+
+    <div className="border border-zinc-800 bg-zinc-950 rounded-2xl p-6 hover:border-yellow-400/40 transition">
+      <div className="text-yellow-400 text-2xl mb-5">05</div>
+
+      <h3 className="font-semibold mb-3">
+        Lasting Memories
+      </h3>
+
+      <p className="text-zinc-500 text-sm leading-6">
+        Fragrances created to become part of your story.
+      </p>
+    </div>
+
+  </div>
+</section>
 
       {/* FINAL BRAND STATEMENT */}
       <section className="border-t border-zinc-800">

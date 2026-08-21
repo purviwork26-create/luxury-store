@@ -7,7 +7,10 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Products />
+      <div id="products">
+        <Products />
+      </div>
+
       <Footer />
     </>
   );

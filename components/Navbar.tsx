@@ -10,9 +10,10 @@ import { usePathname } from "next/navigation";
 export default function Navbar() {
   const pathname = usePathname();
 
-if (pathname.startsWith("/admin")) {
-  return null;
-}
+  if (pathname.startsWith("/admin")) {
+    return null;
+  }
+
   const { getCartCount } = useCart();
   const { search, setSearch } = useSearch();
   const { user, logout } = useAuth();
@@ -20,6 +21,10 @@ if (pathname.startsWith("/admin")) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const cartCount = getCartCount();
+
+  // Get user's full name from Supabase metadata
+  const userName =
+    user?.user_metadata?.full_name || "Account";
 
   const handleLogout = async () => {
     await logout();
@@ -35,9 +40,13 @@ if (pathname.startsWith("/admin")) {
           {/* Logo */}
           <Link
             href="/"
-            className="text-2xl md:text-3xl font-bold tracking-[0.15em] text-white"
+            className="flex items-center"
           >
-            LUXERY
+            <img
+              src="/logo.jpeg"
+              alt="Kalingo Aroma"
+              className="h-12 md:h-16 w-20 md:w-28 object-fill"
+            />
           </Link>
 
           {/* Desktop Search */}
@@ -67,12 +76,15 @@ if (pathname.startsWith("/admin")) {
             >
               About Us
             </Link>
+
             <Link
               href="/contact"
               className="text-zinc-300 hover:text-white transition"
             >
               Contact Us
             </Link>
+
+            {/* Products */}
             <Link
               href="/products"
               className="text-zinc-300 hover:text-white transition"
@@ -80,13 +92,7 @@ if (pathname.startsWith("/admin")) {
               Products
             </Link>
 
-            <Link
-              href="/orders"
-              className="text-zinc-300 hover:text-white transition"
-            >
-              My Orders
-            </Link>
-
+            {/* Cart */}
             <Link
               href="/cart"
               className="relative text-zinc-300 hover:text-white transition"
@@ -100,11 +106,19 @@ if (pathname.startsWith("/admin")) {
               )}
             </Link>
 
+            {/* My Orders */}
+            <Link
+              href="/orders"
+              className="text-zinc-300 hover:text-white transition"
+            >
+              My Orders
+            </Link>
+
             {/* Logged In */}
-            {user?.email ? (
+            {user ? (
               <>
-                <span className="text-zinc-300 text-sm max-w-[180px] truncate">
-                  {user.email}
+                <span className="text-zinc-300 text-sm max-w-[150px] truncate">
+                  {userName}
                 </span>
 
                 <button
@@ -193,6 +207,7 @@ if (pathname.startsWith("/admin")) {
             >
               About Us
             </Link>
+
             <Link
               href="/contact"
               onClick={() => setMenuOpen(false)}
@@ -200,6 +215,8 @@ if (pathname.startsWith("/admin")) {
             >
               Contact Us
             </Link>
+
+            {/* Products */}
             <Link
               href="/products"
               onClick={() => setMenuOpen(false)}
@@ -208,14 +225,7 @@ if (pathname.startsWith("/admin")) {
               Products
             </Link>
 
-            <Link
-              href="/orders"
-              onClick={() => setMenuOpen(false)}
-              className="text-zinc-300 hover:text-white"
-            >
-              My Orders
-            </Link>
-
+            {/* Cart */}
             <Link
               href="/cart"
               onClick={() => setMenuOpen(false)}
@@ -224,11 +234,20 @@ if (pathname.startsWith("/admin")) {
               Cart ({cartCount})
             </Link>
 
+            {/* My Orders */}
+            <Link
+              href="/orders"
+              onClick={() => setMenuOpen(false)}
+              className="text-zinc-300 hover:text-white"
+            >
+              My Orders
+            </Link>
+
             {/* Logged In */}
-            {user?.email ? (
+            {user ? (
               <>
                 <span className="text-zinc-300 text-sm">
-                  {user.email}
+                  {userName}
                 </span>
 
                 <button

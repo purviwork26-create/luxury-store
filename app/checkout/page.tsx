@@ -167,8 +167,10 @@ export default function CheckoutPage() {
                   <p className="font-semibold">
                     ₹
                     {(
-                      Number(item.products.price) *
-                      item.quantity
+                      Number(
+                        item.product_variants?.price ??
+                        item.products.price
+                      ) * item.quantity
                     ).toLocaleString("en-IN")}
                   </p>
 
