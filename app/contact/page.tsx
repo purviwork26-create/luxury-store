@@ -1,3 +1,4 @@
+
 export default function ContactPage() {
   return (
     <main className="min-h-screen bg-black text-white">
@@ -28,10 +29,8 @@ export default function ContactPage() {
         </div>
       </section>
 
-
       {/* CONTACT CONTENT */}
       <section className="max-w-6xl mx-auto px-6 py-20 md:py-28">
-
         <div className="grid lg:grid-cols-2 gap-8">
 
           {/* CONTACT DETAILS */}
@@ -45,10 +44,11 @@ export default function ContactPage() {
               Let’s connect.
             </h2>
 
-
-            {/* PHONE */}
+            {/* PHONE / WHATSAPP */}
             <a
-              href="tel:+918327794497"
+              href="https://wa.me/918327794497"
+              target="_blank"
+              rel="noopener noreferrer"
               className="group flex items-start gap-5 py-6 border-b border-zinc-800"
             >
               <div className="w-12 h-12 rounded-full border border-zinc-700 flex items-center justify-center text-xl group-hover:border-yellow-400 transition">
@@ -66,7 +66,6 @@ export default function ContactPage() {
               </div>
             </a>
 
-
             {/* EMAIL */}
             <a
               href="mailto:kalingoaroma@gmail.com"
@@ -82,11 +81,10 @@ export default function ContactPage() {
                 </p>
 
                 <p className="text-lg font-medium break-all group-hover:text-yellow-400 transition">
-                  kalingoaroma@gmail.com
+                  info@kalingoaroma.com
                 </p>
               </div>
             </a>
-
 
             {/* LOCATION */}
             <div className="flex items-start gap-5 py-6">
@@ -107,7 +105,6 @@ export default function ContactPage() {
 
           </div>
 
-
           {/* SOCIAL MEDIA */}
           <div className="bg-zinc-950 border border-zinc-800 rounded-3xl p-8 md:p-10">
 
@@ -124,30 +121,24 @@ export default function ContactPage() {
               launches and updates from Kalingo Aroma.
             </p>
 
-
             {/* INSTAGRAM */}
             <a
-              href="#"
+              href="https://www.instagram.com/kalingoaroma?cnvx=MWp3NzZtdnJ3cDdsag=="
               target="_blank"
               rel="noopener noreferrer"
               className="group flex items-center justify-between border border-zinc-800 rounded-2xl p-5 mb-4 hover:border-yellow-400/50 hover:bg-zinc-900 transition"
             >
               <div className="flex items-center gap-4">
-
                 <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-700 flex items-center justify-center text-xl group-hover:border-yellow-400 transition">
                   ◎
                 </div>
 
                 <div>
-                  <p className="font-semibold">
-                    Instagram
-                  </p>
-
+                  <p className="font-semibold">Instagram</p>
                   <p className="text-zinc-500 text-sm">
                     Follow our fragrance journey
                   </p>
                 </div>
-
               </div>
 
               <span className="text-zinc-500 group-hover:text-yellow-400 text-xl">
@@ -155,30 +146,24 @@ export default function ContactPage() {
               </span>
             </a>
 
-
             {/* FACEBOOK */}
             <a
-              href="#"
+              href="https://www.facebook.com/share/1E7aScNGNY/"
               target="_blank"
               rel="noopener noreferrer"
               className="group flex items-center justify-between border border-zinc-800 rounded-2xl p-5 mb-4 hover:border-yellow-400/50 hover:bg-zinc-900 transition"
             >
               <div className="flex items-center gap-4">
-
                 <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-700 flex items-center justify-center text-xl font-bold group-hover:border-yellow-400 transition">
                   f
                 </div>
 
                 <div>
-                  <p className="font-semibold">
-                    Facebook
-                  </p>
-
+                  <p className="font-semibold">Facebook</p>
                   <p className="text-zinc-500 text-sm">
                     Join our community
                   </p>
                 </div>
-
               </div>
 
               <span className="text-zinc-500 group-hover:text-yellow-400 text-xl">
@@ -186,30 +171,22 @@ export default function ContactPage() {
               </span>
             </a>
 
-
             {/* LINKEDIN */}
             <a
               href="#"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-center justify-between border border-zinc-800 rounded-2xl p-5 hover:border-yellow-400/50 hover:bg-zinc-900 transition"
+              className="group flex items-center justify-between border border-zinc-800 rounded-2xl p-5 mb-4 hover:border-yellow-400/50 hover:bg-zinc-900 transition"
             >
               <div className="flex items-center gap-4">
-
                 <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-700 flex items-center justify-center text-xl font-bold group-hover:border-yellow-400 transition">
                   in
                 </div>
 
                 <div>
-                  <p className="font-semibold">
-                    LinkedIn
-                  </p>
-
+                  <p className="font-semibold">LinkedIn</p>
                   <p className="text-zinc-500 text-sm">
                     Connect with our brand
                   </p>
                 </div>
-
               </div>
 
               <span className="text-zinc-500 group-hover:text-yellow-400 text-xl">
@@ -221,7 +198,6 @@ export default function ContactPage() {
 
         </div>
       </section>
-
 
       {/* BRAND FOOTER */}
       <section className="border-t border-zinc-800">
